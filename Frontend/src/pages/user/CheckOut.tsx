@@ -1,5 +1,5 @@
 import { useState } from "react";
-import CartStore, { useCartActions, useCarts, useSelectedItems, } from "../../stores/cartStore1"
+import { useCartActions, useCarts, useSelectedItems, } from "../../stores/cartStore1"
 import orderService from "../../services/orderService";
 
 const CheckOut = () => {
@@ -54,7 +54,7 @@ const CheckOut = () => {
 				<div className="flex-1 space-y-6">
 					<div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-gray-100">
 						<h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-							<span>📍</span> Thông Tin Nhận Hàng
+							<span></span> Thông Tin Nhận Hàng
 						</h3>
 
 						<div className="space-y-5">
@@ -63,7 +63,7 @@ const CheckOut = () => {
 								<label className="block text-sm font-semibold text-gray-700 mb-1">Họ và tên người nhận <span className="text-red-500">*</span></label>
 								<input
 									type="text"
-									placeholder="Ví dụ: Nguyễn Văn Dương"
+									placeholder=""
 									value={receiverName}
 									onChange={(e) => setReceiverName(e.target.value)}
 									className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-colors"
@@ -76,7 +76,7 @@ const CheckOut = () => {
 								<label className="block text-sm font-semibold text-gray-700 mb-1">Số điện thoại <span className="text-red-500">*</span></label>
 								<input
 									type="tel"
-									placeholder="Ví dụ: 0987654321"
+									placeholder=""
 									value={phoneNumber}
 									onChange={(e) => setPhoneNumber(e.target.value)}
 									className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-colors"
@@ -89,7 +89,7 @@ const CheckOut = () => {
 								<label className="block text-sm font-semibold text-gray-700 mb-1">Địa chỉ giao hàng chi tiết <span className="text-red-500">*</span></label>
 								<textarea
 									rows={3}
-									placeholder="Số nhà, Tên đường, Phường/Xã, Quận/Huyện, Tỉnh/Thành phố"
+									placeholder=""
 									value={shippingAddress}
 									onChange={(e) => setShippingAddress(e.target.value)}
 									className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-colors resize-none"
@@ -102,7 +102,7 @@ const CheckOut = () => {
 								<label className="block text-sm font-semibold text-gray-700 mb-1">Ghi chú cho đơn hàng (Tùy chọn)</label>
 								<input
 									type="text"
-									placeholder="Ví dụ: Giao hàng vào giờ hành chính..."
+									placeholder=""
 									value={note}
 									onChange={(e) => setNote(e.target.value)}
 									className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-colors"
@@ -123,7 +123,6 @@ const CheckOut = () => {
 					</div>
 				</div>
 
-				{/* CỘT PHẢI: TÓM TẮT ĐƠN HÀNG */}
 				<div className="w-full lg:w-[400px]">
 					<div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-gray-100 sticky top-6">
 						<h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">

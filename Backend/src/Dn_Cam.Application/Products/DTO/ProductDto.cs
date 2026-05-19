@@ -5,7 +5,7 @@ using System;
 
 namespace Dn_Cam.Products.DTO
 {
-    [AutoMapFrom(typeof(Product))]
+    [AutoMap(typeof(Product))]
     public class ProductDto : EntityDto<int>
     {
         public int CategoryId { get; set; }

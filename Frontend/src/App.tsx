@@ -10,10 +10,9 @@ const  Login = lazy(()=>import('./pages/auth/Login'))  ;
 const About = lazy(() => import('./pages/user/About'));
 // 2. Kỹ thuật Lazy Load: Chỉ tải code khi người dùng thực sự bấm vào trang đó
 const Home = lazy(() => import('./pages/user/Home'));
-const ProductList = lazy(() => import('./pages/user/ProductList'));
 const Cart = lazy(() => import('./pages/user/Cart') );
-const CategoryManager = lazy(() => import('./pages/admin/CategoryManager') );
-const ProductManager = lazy(() => import('./pages/admin/ProductManager') );
+const CategoryManager = lazy(() => import('./pages/admin/Category/CategoryManager') );
+const ProductManager = lazy(() => import('./pages/admin/Product/ProductManager') );
 const OrderManager = lazy(() => import('./pages/admin/OrderManager') );
 
 function App() {

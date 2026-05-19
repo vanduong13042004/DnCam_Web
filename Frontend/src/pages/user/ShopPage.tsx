@@ -19,7 +19,6 @@ const ShopPage = () => {
         <div className="max-w-7xl mx-auto p-4 md:p-6 bg-gray-50 min-h-screen">
             <div className="flex flex-col md:flex-row gap-8">
 
-                {/* --- CỘT TRÁI: DANH MỤC SẢN PHẨM --- */}
                 <div className="w-full md:w-1/4 space-y-3 md:pr-4 md:border-r border-gray-200">
                     <h3 className="text-xl font-bold text-gray-800 uppercase mb-4 tracking-wider flex items-center gap-2">
                         <span>☰</span> DANH MỤC
@@ -37,9 +36,9 @@ const ShopPage = () => {
 
                         {/* Vòng lặp in danh mục */}
                         {mainCategories.map((mainCat) => {
-                            const subCategories = categories.filter(c => c.parentId === mainCat.id);
-                            const hasChildren = subCategories.length > 0;
-                            const isExpanded = expandedMenuId === mainCat.id;
+                            const subCategories = categories.filter(c => c.parentId === mainCat.id);//subCategories: lấy ra tất cả danh mục con
+                            const hasChildren = subCategories.length > 0;//c1 nếu có danh mục con thì trả về true
+                            const isExpanded = expandedMenuId === mainCat.id; // lần đầu expandeMenuid là null isExpadnder là false
 
                             return (
                                 <li key={mainCat.id} className="mb-1">
@@ -65,7 +64,7 @@ const ShopPage = () => {
                                             {subCategories.map(subCat => (
                                                 <li
                                                     key={subCat.id}
-                                                    onClick={() => setSelectedCategoryId(subCat.id)}
+                                                    onClick={() => setSelectedCategoryId(subCat.id)}// chuyền id của category con lấy danh sách category con
                                                     className={`cursor-pointer text-sm py-1.5 px-3 rounded-md transition-colors ${selectedCategoryId === subCat.id
                                                             ? "bg-blue-50 text-blue-700 font-medium"
                                                             : "text-gray-500 hover:text-blue-600 hover:bg-gray-50"

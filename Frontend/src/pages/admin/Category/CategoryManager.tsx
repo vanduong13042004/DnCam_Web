@@ -26,7 +26,7 @@ const CategoryManager = () => {
             const data = await categoryService.getAllCategories();
             setCategories(data);
         } catch (error) {
-            message.error("Lỗi khi tải danh mục!"); // Dùng thông báo xịn của Antd thay cho alert()
+            message.error("Lỗi khi tải danh mục!"); 
         } finally {
             setIsLoading(false);
         }

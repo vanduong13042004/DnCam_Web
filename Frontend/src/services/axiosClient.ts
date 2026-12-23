@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { CONFIG } from '../constants/config';
+import { message } from 'antd';
 
 // Khởi tạo instance
 const axiosClient = axios.create({
@@ -35,7 +36,7 @@ axiosClient.interceptors.response.use(
       localStorage.removeItem('access_token');
       window.location.href = '/login';
     } else if (status === 403) {
-      alert('Bạn không có quyền thực hiện thao tác này!');
+      message.error('Bạn không có quyền thực hiện thao tác này!');
     }
     else if (status === 500) {
       if (error.response?.status === 500) {

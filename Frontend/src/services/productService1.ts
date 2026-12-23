@@ -34,6 +34,13 @@ const productService = {
     },
     deleteProduct: async (id:number): Promise<void>=>{
         await axiosClient.delete('/api/services/app/Product/Delete',{params:{id}})
+    },
+    getById: async (id: number): Promise<ProductDto> => { // Ép kiểu về 1 ProductDto
+        // SỬA Ở ĐÂY: Dùng params cho chuẩn mực thay vì cộng chuỗi URL
+        const response: any = await axiosClient.get('/api/services/app/Product/Get', { params: { id } });
+        
+        // SỬA Ở ĐÂY: Trả thẳng về response.result (hoặc response tùy cấu hình AxiosClient của sếp)
+        return response.result || response; 
     }
 };
 export default productService;

@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Dn_Cam.Orders.DTO
 {
-    [AutoMapFrom(typeof(Order))]
+    [AutoMap(typeof(Order))]
     public class OrderDto : EntityDto<int>
     {
         public int UserId { get; set; }

@@ -11,12 +11,13 @@ using System.Threading.Tasks;
 
 namespace Dn_Cam.OrderItems.DTO
 {
-    [AutoMapFrom(typeof(OrderItem))]
+    [AutoMap(typeof(OrderItem))]
     public class OrderItemDto : EntityDto<int>
     {
         public int OrderId { get; set; }
         public int ProductId { get; set; }
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
+        public string ProductName { get; set; }
     }
 }

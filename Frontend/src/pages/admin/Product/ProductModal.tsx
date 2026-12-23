@@ -1,8 +1,9 @@
 import type { ProductDto } from "../../../services/productService1";
 import type { CategoryDto } from "../../../services/categoryService";
-import { Form, Input, message, Modal, Select } from "antd";
-import { useEffect } from "react";
+import { Form, Input, message, Modal, Select, Button } from "antd"; // Import thêm Button và Spin
+import { useEffect, useState } from "react"; // Import thêm useState
 import productService from "../../../services/productService1";
+import cloudinaryService from "../../../services/cloudinaryService"; // Chắc chắn đường dẫn này đúng nhé sếp
 
 interface ProductModalProps {
     isOpen?: boolean;
@@ -11,36 +12,56 @@ interface ProductModalProps {
     editingData?: ProductDto | null;
     categories: CategoryDto[]
 }
+
 const ProductModal = ({ categories, isOpen, onClose, onSuccess, editingData }: ProductModalProps) => {
     const [form] = Form.useForm();
+    
+    // STATE CHO CLOUDINARY
+    const [isUploading, setIsUploading] = useState(false);
+    const [previewImage, setPreviewImage] = useState<string>("");
 
-    // 2. LẮNG NGHE SỰ KIỆN MỞ MODAL
     useEffect(() => {
         if (isOpen) {
             if (editingData) {
-                // NẾU LÀ EDIT: Bơm dữ liệu cũ vào Form
                 form.setFieldsValue(editingData);
+                setPreviewImage(editingData.mainImage || ""); 
             } else {
-                // NẾU LÀ THÊM MỚI: Xóa sạch dữ liệu cũ trong Form đi
                 form.resetFields();
+                setPreviewImage("");
             }
         }
     }, [isOpen, editingData, form]);
 
-    // 3. XỬ LÝ KHI BẤM NÚT LƯU
+    const handleUploadToCloudinary = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        try {
+            setIsUploading(true);
+            const url = await cloudinaryService.uploadImage(file);
+            
+            form.setFieldsValue({ mainImage: url }); 
+            setPreviewImage(url); 
+            
+            message.success("Tải ảnh lên thành công!");
+        } catch (error) {
+            message.error("Lỗi khi tải ảnh, vui lòng thử lại!");
+        } finally {
+            setIsUploading(false);
+            event.target.value = ''; 
+        }
+    };
+
     const handleSubmit = async (values: any) => {
         try {
             if (editingData) {
-                // GỌI API UPDATE
                 await productService.updateProduct({ ...values, id: editingData.id });
                 message.success("Cập nhật sản phẩm thành công!");
             } else {
-                // GỌI API CREATE
                 await productService.createProduct(values);
                 message.success("Thêm mới sản phẩm thành công!");
             }
 
-            // Bẩm báo cho Cha biết để đóng Modal và load lại dữ liệu
             onSuccess();
             onClose();
         } catch (error) {
@@ -50,7 +71,6 @@ const ProductModal = ({ categories, isOpen, onClose, onSuccess, editingData }: P
 
     return (
         <Modal
-            // Tiêu đề thay đổi linh hoạt dựa vào việc có editingData hay không
             title={editingData ? "Sửa sản phẩm" : "Thêm sản phẩm mới"}
             open={isOpen}
             onCancel={onClose}
@@ -75,9 +95,6 @@ const ProductModal = ({ categories, isOpen, onClose, onSuccess, editingData }: P
                             value: item.id
                         }))}
                     />
-
-
-
                 </Form.Item>
 
                 <Form.Item name="brandId" label="Id Thương hiệu">
@@ -87,13 +104,45 @@ const ProductModal = ({ categories, isOpen, onClose, onSuccess, editingData }: P
                     <Input type="number" placeholder="Nhập giá sản phẩm" />
                 </Form.Item>
                 <Form.Item name="stockQuantity" label="Số lượng trong kho">
-                    <Input type="number" placeholder="Nhập id Brand" />
+                    <Input type="number" placeholder="Nhập số lượng" />
                 </Form.Item>
-                <Form.Item name="mainImage" label="UploadImage">
-                    {/* <upload  /> */}
+                
+                <Form.Item name="mainImage" label="Ảnh sản phẩm">
+                    <input 
+                        type="file" 
+                        accept="image/*" 
+                        id="cloudinary-upload" 
+                        style={{ display: 'none' }} 
+                        onChange={handleUploadToCloudinary}
+                    />
+                    
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <Button 
+                            onClick={() => document.getElementById('cloudinary-upload')?.click()}
+                            loading={isUploading}
+                            style={{ width: 'fit-content' }}
+                        >
+                            {isUploading ? 'Đang tải lên...' : 'Chọn ảnh từ máy tính'}
+                        </Button>
+
+                        <Input 
+                            value={previewImage} 
+                            readOnly 
+                            placeholder="Link ảnh sẽ tự động điền vào đây..." 
+                        />
+
+                        {previewImage && (
+                            <img 
+                                src={previewImage} 
+                                alt="Preview" 
+                                style={{ width: '120px', height: '120px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #d9d9d9' }} 
+                            />
+                        )}
+                    </div>
                 </Form.Item>
+
                 <Form.Item name="description" label="Mô tả">
-                    <Input placeholder="Mô tả" />
+                    <Input placeholder="Mô tả chi tiết" />
                 </Form.Item>
             </Form>
         </Modal>

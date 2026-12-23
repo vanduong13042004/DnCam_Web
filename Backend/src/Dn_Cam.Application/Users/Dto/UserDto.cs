@@ -36,4 +36,5 @@ public class UserDto : EntityDto<long>
     public DateTime CreationTime { get; set; }
 
     public string[] RoleNames { get; set; }
+    public string PhoneNumber { get; set; }
 }

@@ -47,9 +47,9 @@ namespace Dn_Cam.Orders
             var order = ObjectMapper.Map<Order>(input);
             order.UserId = currentUserId;
             order.Status = 0; // 0: Chờ xác nhận
-            order.ItemsTotal = 0; 
-            order.ShippingFee = 30000; 
-            order.TotalAmount = 0; 
+            order.ItemsTotal = 0;
+            order.ShippingFee = 0; // Tạm thời để bằng 0, sẽ tính toán ở bên dưới
+            order.TotalAmount = 0;
 
             var orderId = await Repository.InsertAndGetIdAsync(order);
 
@@ -60,12 +60,18 @@ namespace Dn_Cam.Orders
                 // Lấy sản phẩm thật từ Database để lấy giá gốc 
                 var product = await _productRepository.GetAsync(itemDto.ProductId);
 
+                // KIỂM TRA TỒN KHO (Gợi ý thêm để logic chặt chẽ)
+                if (product.StockQuantity < itemDto.Quantity)
+                {
+                    throw new UserFriendlyException($"Sản phẩm '{product.Name}' không đủ số lượng trong kho!");
+                }
+
                 var orderItem = new OrderItem
                 {
-                    OrderId = orderId, // Gắn vào hóa đơn vừa tạo ở trên
+                    OrderId = orderId,
                     ProductId = itemDto.ProductId,
                     Quantity = itemDto.Quantity,
-                    UnitPrice = product.Price // Dùng giá của Database, TUYỆT ĐỐI không dùng giá từ Frontend gửi lên
+                    UnitPrice = product.Price
                 };
 
                 calculatedItemsTotal += (orderItem.UnitPrice * orderItem.Quantity);
@@ -81,14 +87,29 @@ namespace Dn_Cam.Orders
                 }
             }
 
+            // --- ĐOẠN ĐƯỢC SỬA LOGIC TÍNH PHÍ SHIP Ở ĐÂY ---
             order.ItemsTotal = calculatedItemsTotal;
-            order.TotalAmount = calculatedItemsTotal + order.ShippingFee;
+
+       
+            if (calculatedItemsTotal >= 500000)
+            {
+                order.ShippingFee = 0;
+            }
+            else
+            {
+                order.ShippingFee = 30000;
+            }
+
+           
+            order.TotalAmount = order.ItemsTotal + order.ShippingFee;
+       
 
             await CurrentUnitOfWork.SaveChangesAsync();
 
             // Trả về kết quả cho React
             return ObjectMapper.Map<OrderDto>(order);
         }
+
         public async Task<List<OrderDto>> GetMyOrdersAsync()
         {
             if (!AbpSession.UserId.HasValue)
@@ -96,7 +117,7 @@ namespace Dn_Cam.Orders
                 throw new UserFriendlyException("Bạn phải đăng nhập để xem lịch sử mua hàng!");
             }
             int currentUserId = (int)AbpSession.UserId.Value;
-           
+
             var myOrders = await Repository.GetAll()
                                            .Where(o => o.UserId == currentUserId)
                                            .OrderByDescending(o => o.Id)
@@ -105,4 +126,3 @@ namespace Dn_Cam.Orders
         }
     }
 }
-

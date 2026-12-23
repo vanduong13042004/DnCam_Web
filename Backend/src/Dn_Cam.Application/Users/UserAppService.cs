@@ -14,6 +14,7 @@ using Dn_Cam.Authorization.Roles;
 using Dn_Cam.Authorization.Users;
 using Dn_Cam.Roles.Dto;
 using Dn_Cam.Users.Dto;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -160,7 +161,7 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
     protected override IQueryable<User> CreateFilteredQuery(PagedUserResultRequestDto input)
     {
         return Repository.GetAllIncluding(x => x.Roles)
-            .WhereIf(!input.Keyword.IsNullOrWhiteSpace(), x => x.UserName.Contains(input.Keyword) || x.Name.Contains(input.Keyword) || x.EmailAddress.Contains(input.Keyword))
+            .WhereIf(!input.Keyword.IsNullOrWhiteSpace(), x => x.UserName.Contains(input.Keyword) || x.Name.Contains(input.Keyword) || x.EmailAddress.Contains(input.Keyword) || x.PhoneNumber.Contains(input.Keyword))
             .WhereIf(input.IsActive.HasValue, x => x.IsActive == input.IsActive);
     }
 
